@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useMemo, useState } from 'react'
 import { Outlet, useLocation, useNavigate } from 'react-router-dom'
 import client from '../api'
 import Sidebar from './Sidebar'
@@ -19,17 +19,30 @@ function withAccount(path, account) {
 export default function DashboardLayout() {
   const location = useLocation()
   const navigate = useNavigate()
-
+  const [customers, setCustomers] = useState(null)
+  const [customersError, setCustomersError] = useState(null)
   const [account, setAccount] = useState(DEFAULT_ACCOUNT)
   const [me, setMe] = useState(null)
   const [activeItem, setActiveItem] = useState(() => itemForPath(location.pathname))
   const [collapsed, setCollapsed] = useState(false)
 
   // Small wrapper so pages don't have to know which account is selected.
-  const api = {
-    get: (path) => client.get(withAccount(path, account)),
-    patch: (path, body) => client.patch(path, body),
-  }
+  const api = useMemo(
+    () => ({
+      get: (path) => client.get(withAccount(path, account)),
+      patch: (path, body) => client.patch(path, body),
+    }),
+    [account]
+  )
+
+  useEffect(() => {
+    setCustomers(null)
+    setCustomersError(null)
+    api
+      .get('/api/customers')
+      .then(setCustomers)
+      .catch((err) => setCustomersError(err.message))
+  }, [api])
 
   useEffect(() => {
     let cancelled = false
@@ -76,7 +89,7 @@ export default function DashboardLayout() {
           onChangeAccount={setAccount}
         />
         <main className="content">
-          <Outlet context={{ api, account, me }} />
+          <Outlet context={{ api, account, me, customers, setCustomers, customersError }} />
         </main>
       </div>
     </div>

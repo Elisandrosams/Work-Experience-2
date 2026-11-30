@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+import React, { useState } from 'react'
 import { useOutletContext } from 'react-router-dom'
 import _ from 'lodash'
 import Badge from '../components/Badge'
@@ -19,34 +19,21 @@ const SORTERS = {
 }
 
 export default function CustomersPage() {
-  const { api } = useOutletContext()
-  const [rows, setRows] = useState([])
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState(null)
+  const { api, customers, setCustomers, customersError } = useOutletContext()
   const [status, setStatus] = useState('all')
   const [sortKey, setSortKey] = useState('company')
   const [editing, setEditing] = useState(null)
 
-  async function load() {
-    setLoading(true)
-    setError(null)
-    try {
-      const data = await api.get('/api/customers')
-      setRows(data)
-    } catch (err) {
-      setError(err.message)
-    } finally {
-      setLoading(false)
-    }
-  }
-
-  useEffect(() => {
-    load()
-  }, [api])
+  const loading = customers === null && !customersError
+  const rows = customers ?? []
 
   const visible = rows
     .filter((row) => status === 'all' || row.status === status)
     .sort(SORTERS[sortKey])
+
+  function handleSaved(updated) {
+    setCustomers((current) => current.map((row) => (row.id === updated.id ? updated : row)))
+  }
 
   return (
     <div className="page">
@@ -69,7 +56,7 @@ export default function CustomersPage() {
         }
       />
 
-      {error && <div className="alert alert--error">{error}</div>}
+      {customersError && <div className="alert alert--error">{customersError}</div>}
 
       <div className="card">
         {loading ? (
@@ -117,7 +104,14 @@ export default function CustomersPage() {
         )}
       </div>
 
-      {editing && <PlanEditorDialog customer={editing} api={api} onClose={() => setEditing(null)} />}
+      {editing && (
+        <PlanEditorDialog
+          customer={editing}
+          api={api}
+          onClose={() => setEditing(null)}
+          onSaved={handleSaved}
+        />
+      )}
     </div>
   )
 }
