@@ -19,8 +19,6 @@ function withAccount(path, account) {
 export default function DashboardLayout() {
   const location = useLocation()
   const navigate = useNavigate()
-  const [customers, setCustomers] = useState(null)
-  const [customersError, setCustomersError] = useState(null)
   const [account, setAccount] = useState(DEFAULT_ACCOUNT)
   const [me, setMe] = useState(null)
   const [activeItem, setActiveItem] = useState(() => itemForPath(location.pathname))
@@ -35,14 +33,6 @@ export default function DashboardLayout() {
     [account]
   )
 
-  useEffect(() => {
-    setCustomers(null)
-    setCustomersError(null)
-    api
-      .get('/api/customers')
-      .then(setCustomers)
-      .catch((err) => setCustomersError(err.message))
-  }, [api])
 
   useEffect(() => {
     let cancelled = false
@@ -89,7 +79,7 @@ export default function DashboardLayout() {
           onChangeAccount={setAccount}
         />
         <main className="content">
-          <Outlet context={{ api, account, me, customers, setCustomers, customersError }} />
+          <Outlet context={{ api, account, me }} />
         </main>
       </div>
     </div>

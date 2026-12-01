@@ -15,37 +15,27 @@ const panels = Object.values(panelModules)
 const WEEK_MS = 7 * 24 * 60 * 60 * 1000
 
 export default function OverviewPage() {
-  const { api, account, customers, customersError } = useOutletContext()
+  const { api, account } = useOutletContext()
+  const [customers, setCustomers] = useState(null)
   const [activity, setActivity] = useState(null)
-  const [activityError, setActivityError] = useState(null)
+  
 
   useEffect(() => {
     let cancelled = false
     setActivity(null)
-    setActivityError(null)
-    api
-      .get('/api/activity')
-      .then((data) => {
-        if (!cancelled) setActivity(data)
-      })
-      .catch((err) => {
-        if (!cancelled) setActivityError(err.message)
-      })
+    setCustomers(null)
+    Promise.all([api.get('/api/customers'), api.get('/api/activity')]).then(([c, a]) => {
+      if (cancelled) return
+      setCustomers(c)
+      setActivity(a)
+    })
     return () => {
       cancelled = true
     }
-  }, [api])
+  }, [account])
 
  
-  const error = customersError || activityError
-
-  if (error) {
-    return (
-      <div className="page">
-        <div className="alert alert--error">Couldn't load the overview: {error}</div>
-      </div>
-    )
-  }
+ 
 
   const loading = !customers || !activity
 
