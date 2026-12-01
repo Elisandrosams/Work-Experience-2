@@ -18,12 +18,11 @@ export default function OverviewPage() {
   const { api, account } = useOutletContext()
   const [customers, setCustomers] = useState(null)
   const [activity, setActivity] = useState(null)
-  
 
   useEffect(() => {
     let cancelled = false
-    setActivity(null)
     setCustomers(null)
+    setActivity(null)
     Promise.all([api.get('/api/customers'), api.get('/api/activity')]).then(([c, a]) => {
       if (cancelled) return
       setCustomers(c)
@@ -33,9 +32,6 @@ export default function OverviewPage() {
       cancelled = true
     }
   }, [account])
-
- 
- 
 
   const loading = !customers || !activity
 
