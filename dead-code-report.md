@@ -32,6 +32,6 @@ generated 2026-10-14T16:42:07Z
 | `lodash` | 4.18.1 | no importers found | dead, imported but never used in customersPage.jsx |
 | `moment` | 2.31.0 | no importers found | dead, imported but never used in activitypage.jsx |
 | `moment-timezone` | 0.5.48 | no importers found | dead, imported but never used in format.js |
-| `serve` | 14.2.6 | no importers found | dead |
+| `serve` | 14.2.6 | no importers found | used in the scripts |
 
 4 packages
