@@ -59,11 +59,10 @@ function splitMessage(message, actor) {
   return [actor, message.slice(actor.length)]
 }
 
-export default function EventRow({ event, compact }) {
+function EventRow({ event, compact }) {
   const date = new Date(event.timestamp)
   const meta = describeType(event.type)
   const [actor, rest] = splitMessage(event.message, event.actor)
-
   return (
     <li className={`event event--${event.type}`}>
       <span className={`avatar ${compact ? 'avatar--xs' : 'avatar--sm'}`}>{initialsFor(event.actor)}</span>
@@ -90,3 +89,4 @@ export default function EventRow({ event, compact }) {
     </li>
   )
 }
+export default React.memo(EventRow)
